@@ -22,8 +22,13 @@
 #include <imgui.h>
 
 #include "../rhi/rhi.hpp"
+#ifdef ANDROID
+#include "../rhi/gles2/gles2_rhi.hpp"
+#include "rhi_gles2_platform.hpp"
+#else
 #include "../rhi/gl2/gl2_rhi.hpp"
 #include "rhi_gl2_platform.hpp"
+#endif
 
 #ifdef _MSC_VER
 #pragma warning(disable : 4214 4244)
@@ -139,6 +144,7 @@ static       SDL_bool    borderlesswindow = SDL_FALSE;
 
 // SDL2 vars
 SDL_Window   *window;
+static SDL_GLContext sdlglcontext = nullptr;
 static SDL_bool      havefocus = SDL_TRUE;
 static const char *fallback_resolution_name = "Fallback";
 
@@ -1340,13 +1346,17 @@ static SDL_bool Impl_CreateContext(void)
 	}
 #endif
 
-	// RHI always uses OpenGL 2.0 (for now)
-
 	if (!sdlglcontext)
 	{
 		SDL_GL_ResetAttributes();
+#ifdef ANDROID
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+#else
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
+#endif
 		sdlglcontext = SDL_GL_CreateContext(window);
 	}
 	if (sdlglcontext == NULL)
@@ -1359,9 +1369,15 @@ static SDL_bool Impl_CreateContext(void)
 
 	if (!g_rhi)
 	{
+#ifdef ANDROID
+		std::unique_ptr<rhi::SdlGles2Platform> platform = std::make_unique<rhi::SdlGles2Platform>();
+		platform->window = window;
+		g_rhi = std::make_unique<rhi::Gles2Rhi>(std::move(platform), reinterpret_cast<rhi::Gles2LoadFunc>(SDL_GL_GetProcAddress));
+#else
 		std::unique_ptr<rhi::SdlGl2Platform> platform = std::make_unique<rhi::SdlGl2Platform>();
 		platform->window = window;
 		g_rhi = std::make_unique<rhi::Gl2Rhi>(std::move(platform), reinterpret_cast<rhi::GlLoadFunc>(SDL_GL_GetProcAddress));
+#endif
 		g_rhi_generation += 1;
 	}
 
@@ -1479,8 +1495,12 @@ static SDL_bool Impl_CreateWindow(SDL_bool fullscreen)
 	if (window != NULL)
 		return SDL_FALSE;
 
+#if defined(ANDROID) || defined(__ANDROID__)
+	flags |= SDL_WINDOW_FULLSCREEN;
+#else
 	if (fullscreen)
 		flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+#endif
 
 	if (borderlesswindow)
 		flags |= SDL_WINDOW_BORDERLESS;
