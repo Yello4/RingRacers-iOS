@@ -13,7 +13,7 @@ target_sources(SRB2SDL2 PRIVATE
 	hwsym_sdl.c
 )
 
-if(ANDROID)
+if(ANDROID OR IOS)
 	target_sources(SRB2SDL2 PRIVATE
 		rhi_gles2_platform.cpp
 		rhi_gles2_platform.hpp

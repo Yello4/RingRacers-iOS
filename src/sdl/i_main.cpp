@@ -42,6 +42,10 @@
 //#define SDLMAIN
 #endif
 
+#ifdef SRB2_IOS
+#include "../ios/i_ios.h"
+#endif
+
 #ifdef SDLMAIN
 #include "SDL_main.h"
 #elif defined(FORCESDLMAIN)
@@ -229,6 +233,11 @@ int main(int argc, char **argv)
 {
 	myargc = argc;
 	myargv = argv; /// \todo pull out path to exe from this string
+
+#ifdef SRB2_IOS
+	I_iOSInstallLifecycleWatch();
+	I_iOSCheckGameData(); // explains where to put the assets, quits if missing
+#endif
 
 	tracy::SetThreadName("Main");
 

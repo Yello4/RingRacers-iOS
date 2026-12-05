@@ -6,7 +6,7 @@ target_sources(SRB2SDL2 PRIVATE
 	shader_load_context.hpp
 )
 
-if(ANDROID)
+if(ANDROID OR IOS)
 	add_subdirectory(gles2)
 else()
 	add_subdirectory(gl2)

@@ -1,0 +1,78 @@
+name: iOS (unsigned IPA)
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build RingRacers.ipa
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      DEPS_PREFIX: ${{ github.workspace }}/build-deps/prefix
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Tools
+        run: |
+          brew list ninja >/dev/null 2>&1 || brew install ninja
+          cmake --version
+          ninja --version
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+
+      - name: Cache iOS dependencies
+        id: deps-cache
+        uses: actions/cache@v4
+        with:
+          path: build-deps/prefix
+          key: rr-ios-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ios/build-deps.sh') }}
+
+      - name: Build dependencies (SDL2, libpng, Opus, libcurl)
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        run: ios/build-deps.sh "$DEPS_PREFIX"
+
+      - name: Build RingRacers.app and package unsigned IPA
+        env:
+          RR_IOS_BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          ios/build-app.sh "$DEPS_PREFIX" dist
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            NAME="RingRacers-iOS-${GITHUB_REF_NAME}-unsigned.ipa"
+          else
+            NAME="RingRacers-iOS-${GITHUB_SHA::7}-unsigned.ipa"
+          fi
+          mv dist/RingRacers.ipa "dist/$NAME"
+          echo "IPA_NAME=$NAME" >> "$GITHUB_ENV"
+          ls -lh dist
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.IPA_NAME }}
+          path: dist/${{ env.IPA_NAME }}
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Publish release asset (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ env.IPA_NAME }}
+          generate_release_notes: true
+          body: |
+            Unofficial, unsigned Dr. Robotnik's Ring Racers iOS build for sideloading (SideStore / AltStore / Sideloadly).
+            Game data is NOT included: copy the official v2.4 asset files into the app's folder in the Files app. See README.md.

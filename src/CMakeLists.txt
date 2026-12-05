@@ -957,3 +957,8 @@ endif()
 if(SRB2_CONFIG_ENABLE_CLANG_TIDY_CXX)
 	target_set_default_clang_tidy(SRB2SDL2 CXX "-*,clang-analyzer-*,modernize-*")
 endif()
+
+# Unofficial iOS port (arm64, iOS 14+): app bundle, frameworks, Info.plist.
+if("${CMAKE_SYSTEM_NAME}" STREQUAL "iOS")
+	include(ios/ios.cmake)
+endif()

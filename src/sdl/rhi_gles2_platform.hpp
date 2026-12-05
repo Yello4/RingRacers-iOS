@@ -33,6 +33,9 @@ struct SdlGles2Platform final : public Gles2Platform
 	virtual std::tuple<Vector<srb2::String>, Vector<srb2::String>>
 	find_shader_sources(const char* name) override;
 	virtual Rect get_default_framebuffer_dimensions() override;
+#ifdef SRB2_IOS
+	virtual uint32_t get_default_framebuffer_name() override;
+#endif
 };
 
 } // namespace srb2::rhi

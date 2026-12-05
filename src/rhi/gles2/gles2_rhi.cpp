@@ -739,7 +739,7 @@ void Gles2Rhi::apply_default_framebuffer(bool clear)
 {
 	const Rect fb_rect = platform_->get_default_framebuffer_dimensions();
 
-	gl_->BindFramebuffer(GL_FRAMEBUFFER, 0);
+	gl_->BindFramebuffer(GL_FRAMEBUFFER, platform_->get_default_framebuffer_name());
 	GL_ASSERT;
 	gl_->Disable(GL_SCISSOR_TEST);
 	GL_ASSERT;

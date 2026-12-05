@@ -70,6 +70,9 @@ struct Gles2Platform
 	virtual void present() = 0;
 	virtual std::tuple<srb2::Vector<srb2::String>, srb2::Vector<srb2::String>> find_shader_sources(const char* name) = 0;
 	virtual Rect get_default_framebuffer_dimensions() = 0;
+	/// GL name of the window's framebuffer. 0 everywhere except iOS, where
+	/// SDL renders into its own framebuffer object.
+	virtual uint32_t get_default_framebuffer_name() { return 0; }
 };
 
 struct Gles2Texture : public rhi::Texture

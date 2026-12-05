@@ -137,7 +137,7 @@ typedef LPVOID (WINAPI *p_MapViewOfFile) (HANDLE, DWORD, DWORD, DWORD, SIZE_T);
 #define O_BINARY 0
 #endif
 
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(SRB2_IOS)
 #include "macosx/mac_resources.h"
 #endif
 
@@ -2414,7 +2414,7 @@ static const char *locateWad(void)
 	}
 #endif
 
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(SRB2_IOS)
 	OSX_GetResourcesPath(returnWadPath);
 	I_OutputMsg(",%s", returnWadPath);
 	if (isWadPathOk(returnWadPath))

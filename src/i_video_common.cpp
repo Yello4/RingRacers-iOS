@@ -39,6 +39,10 @@
 extern SDL_Window *window;
 #endif
 
+#ifdef SRB2_IOS
+#include "ios/ios_touch.h"
+#endif
+
 // Legacy FinishUpdate Draws
 #include "d_netcmd.h"
 #ifdef HAVE_DISCORDRPC
@@ -158,6 +162,11 @@ static void temp_legacy_finishupdate_draws()
 
 	if (marathonmode)
 		SCR_DisplayMarathonInfo();
+
+#ifdef SRB2_IOS
+	if (g_takemapthumbnail == TMT_NO)
+		TS_DrawOverlay();
+#endif
 
 	// draw captions if enabled
 	if (cv_closedcaptioning.value)

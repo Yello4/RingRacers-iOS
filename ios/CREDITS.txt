@@ -1,0 +1,21 @@
+Dr. Robotnik's Ring Racers - unofficial iOS port
+
+Dr. Robotnik's Ring Racers
+  by Kart Krew Dev and contributors
+  https://www.kartkrew.org  -  https://github.com/KartKrewDev/RingRacers
+  Source code: GNU General Public License, version 2 or later (see LICENSE.txt)
+  Based on Sonic Robo Blast 2 (Sonic Team Junior) and Doom Legacy.
+
+Android port (GLES2 RHI backend, mobile fixes, touch control layout)
+  by thegreatbbd94-ux
+  https://github.com/thegreatbbd94-ux/ring-racers-srb2-port (GPL-2.0)
+
+iOS port (CMake iOS target, UIKit entry, Files app integration, C touch overlay)
+  https://github.com/Yello4/RingRacers-iOS (GPL-2.0)
+
+Third-party libraries: see LICENSE-3RD-PARTY.txt. Also statically linked:
+SDL2 (zlib license), libpng (libpng license), Opus (BSD), libcurl (curl license).
+
+This is an unofficial fan port. It is not affiliated with or endorsed by
+Kart Krew Dev or SEGA. No game assets are included; the official, free
+game data is distributed by Kart Krew Dev.

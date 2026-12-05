@@ -15,6 +15,9 @@
 #include <sstream>
 
 #include <SDL.h>
+#ifdef SRB2_IOS
+#include <SDL_syswm.h>
+#endif
 
 #include "../core/string.h"
 #include "../core/vector.hpp"
@@ -121,3 +124,17 @@ rhi::Rect SdlGles2Platform::get_default_framebuffer_dimensions()
 	SDL_GL_GetDrawableSize(window, &w, &h);
 	return {0, 0, static_cast<uint32_t>(w), static_cast<uint32_t>(h)};
 }
+
+#ifdef SRB2_IOS
+uint32_t SdlGles2Platform::get_default_framebuffer_name()
+{
+	SRB2_ASSERT(window != nullptr);
+	SDL_SysWMinfo info;
+	SDL_VERSION(&info.version);
+	if (SDL_GetWindowWMInfo(window, &info) && info.subsystem == SDL_SYSWM_UIKIT)
+	{
+		return static_cast<uint32_t>(info.info.uikit.framebuffer);
+	}
+	return 0;
+}
+#endif
