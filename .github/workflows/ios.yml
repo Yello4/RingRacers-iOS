@@ -34,9 +34,9 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-path
 
-      - name: Cache iOS dependencies
+      - name: Restore cached iOS dependencies
         id: deps-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: build-deps/prefix
           key: rr-ios-deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ios/build-deps.sh') }}
@@ -44,6 +44,13 @@ jobs:
       - name: Build dependencies (SDL2, libpng, Opus, libcurl)
         if: steps.deps-cache.outputs.cache-hit != 'true'
         run: ios/build-deps.sh "$DEPS_PREFIX"
+
+      - name: Save iOS dependencies cache
+        if: steps.deps-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: build-deps/prefix
+          key: ${{ steps.deps-cache.outputs.cache-primary-key }}
 
       - name: Build RingRacers.app and package unsigned IPA
         env:
