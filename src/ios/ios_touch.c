@@ -35,6 +35,7 @@
 #include "../keys.h"
 #include "../screen.h"
 #include "../v_video.h"
+#include "../i_video.h"
 #include "../font.h"
 #include "../hu_stuff.h"
 
@@ -415,10 +416,10 @@ static void DrawBox(INT32 x, INT32 y, INT32 w, INT32 h, int held)
 
 	V_DrawFill(x, y, w, h, flags | (held ? V_60TRANS : V_80TRANS) | (held ? TS_COL_HELD : TS_COL_BG));
 	// outline
-	V_DrawFill(x, y, w, edge, flags | V_50TRANS | TS_COL_EDGE);
-	V_DrawFill(x, y + h - edge, w, edge, flags | V_50TRANS | TS_COL_EDGE);
-	V_DrawFill(x, y, edge, h, flags | V_50TRANS | TS_COL_EDGE);
-	V_DrawFill(x + w - edge, y, edge, h, flags | V_50TRANS | TS_COL_EDGE);
+	V_DrawFill(x, y, w, edge, flags | V_TRANSLUCENT | TS_COL_EDGE);
+	V_DrawFill(x, y + h - edge, w, edge, flags | V_TRANSLUCENT | TS_COL_EDGE);
+	V_DrawFill(x, y, edge, h, flags | V_TRANSLUCENT | TS_COL_EDGE);
+	V_DrawFill(x + w - edge, y, edge, h, flags | V_TRANSLUCENT | TS_COL_EDGE);
 }
 
 static int ShouldDraw(void)

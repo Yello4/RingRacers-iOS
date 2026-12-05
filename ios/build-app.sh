@@ -56,7 +56,7 @@ ARGS=(
 echo "==> configuring"
 cmake -S "$ROOT" -B "$BUILD_DIR" "${ARGS[@]}"
 echo "==> building"
-cmake --build "$BUILD_DIR" --config Release
+cmake --build "$BUILD_DIR" --config Release -- -k 0
 
 APP="$(find "$BUILD_DIR" -maxdepth 3 -type d -name 'RingRacers.app' | head -n1)"
 if [[ -z "$APP" ]]; then
