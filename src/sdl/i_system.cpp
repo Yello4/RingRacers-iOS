@@ -97,8 +97,10 @@ typedef LPVOID (WINAPI *p_MapViewOfFile) (HANDLE, DWORD, DWORD, DWORD, SIZE_T);
 #ifdef FREEBSD
 #include <kvm.h>
 #endif
+#ifndef SRB2_IOS // not in the iOS SDK
 #include <nlist.h>
 #include <sys/vmmeter.h>
+#endif
 #endif
 #endif
 
